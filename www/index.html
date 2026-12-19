@@ -1,1 +1,370 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Calculator</title>
+<style>
+:root{color-scheme:light dark;--bg:#F6F4EF;--s1:#FFFFFF;--s2:#EDEAE3;--ln:#E2DED5;--fg:#16181D;--mut:#6B7080;--ac:#B8893A;--on:#FFFFFF;--red:#C8382F;
+--sh:0 4px 14px rgba(30,25,10,.08);--glow:radial-gradient(120% 55% at 50% 0%,#E9D7AE66,transparent 70%)}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0D12;--s1:#14171F;--s2:#1C2029;--ln:#262B36;--fg:#F3F1EA;--mut:#8A90A0;--ac:#D4AF6A;--on:#1A1406;--red:#E5574F;
+--sh:0 6px 18px rgba(0,0,0,.45);--glow:radial-gradient(120% 55% at 50% 0%,#D4AF6A24,transparent 70%)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--glow) no-repeat,var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top);-webkit-user-select:none;user-select:none}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0}
+h1{font-size:22px;font-weight:650;margin:0;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:14px;margin:6px 0 0;line-height:1.5}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.lnk{color:var(--ac);font-size:15px;font-weight:550;padding:10px}
+svg{display:block;flex:none}
+/* PIN */
+.pin{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:44px 20px 22px;position:relative}
+.hd{text-align:center}
+.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;color:var(--ac);background:var(--s1);border:1px solid var(--ln);box-shadow:var(--sh),inset 0 0 0 5px var(--s2)}
+.dots{display:flex;gap:16px;justify-content:center;margin:6px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut);transition:all .15s}
+.dots i.f{background:var(--ac);border-color:var(--ac);transform:scale(1.12)}
+.dots.bad i{border-color:var(--red);background:var(--red)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px 24px;justify-content:center;margin-top:18px}
+.keys button{width:76px;height:76px;border-radius:50%;background:var(--s1);border:1px solid var(--ln);box-shadow:var(--sh);font-size:28px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .15s}
+.keys button:active{transform:scale(.92);background:var(--s2)}
+.keys .ghost{visibility:hidden}
+.keys .del{background:none;border-color:transparent;box-shadow:none;color:var(--mut)}
+.foot{margin-top:auto;padding-top:14px;text-align:center}
+@media(max-height:700px){.keys button{width:64px;height:64px;font-size:24px}.keys{grid-template-columns:repeat(3,64px);gap:10px 22px}.pin{padding-top:24px}.logo{width:60px;height:60px;margin-bottom:10px}}
+/* pages, cards, forms */
+.page{max-width:430px;margin:0 auto;padding:30px 20px 40px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:4px 16px;box-shadow:var(--sh);margin:14px 0}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--ln);font-size:16px}
+.row2:last-child{border:0}.row2>span{display:flex;gap:12px;align-items:center}
+.row2 .m{color:var(--mut);font-size:14px}
+.in{width:100%;padding:14px;margin:6px 0 10px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);color:var(--fg);font-size:16px;outline:0;-webkit-user-select:text;user-select:text}
+.in:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+label.l{display:block;font-size:13px;color:var(--mut);margin:14px 0 0}
+.btn{width:100%;padding:15px;border-radius:14px;background:var(--ac);color:var(--on);font-weight:650;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center;transition:transform .08s}
+.btn:active{transform:scale(.98)}.btn.sec{background:var(--s2);color:var(--fg)}.btn.red{background:var(--red);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:var(--s2);border:1px solid var(--ln);position:relative;margin:0;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.2s}
+.sw:checked{background:var(--ac);border-color:var(--ac)}.sw:checked::after{left:23px;background:var(--on)}
+.st{display:flex;gap:14px;align-items:flex-start;padding:13px 0;font-size:15px;line-height:1.5}
+.st b{width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.warn{font-size:14px;color:var(--mut);line-height:1.6;padding:14px 0}
+/* vault */
+.bar{position:sticky;top:0;z-index:6;display:flex;gap:8px;align-items:center;padding:14px 16px 10px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ttl{flex:1;min-width:0}.ttl p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--s1);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);flex:none;transition:transform .08s}
+.ib:active{transform:scale(.92)}
+.seg{display:flex;gap:8px;padding:2px 16px 12px;align-items:center}
+.chip{padding:8px 16px;border-radius:20px;background:var(--s1);border:1px solid var(--ln);font-size:14px;font-weight:550;transition:.15s}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.sel{margin-left:auto;padding:8px 10px;border-radius:12px;border:1px solid var(--ln);background:var(--s1);color:var(--fg);font-size:14px;outline:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 12px 24px}
+.grid.pb{padding-bottom:120px}
+.c{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--s2);box-shadow:var(--sh);transition:box-shadow .15s}
+.c img,.c video{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform .2s}
+.c.s{box-shadow:0 0 0 3px var(--ac)}.c.s img,.c.s video{transform:scale(.88);border-radius:10px}
+.ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--on);display:none;align-items:center;justify-content:center}
+.c.s .ck{display:flex}
+.tag{position:absolute;left:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center}
+.grid.anim .c{animation:up .35s both;animation-delay:calc(var(--i)*22ms)}
+@keyframes up{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.empty{text-align:center;color:var(--mut);margin-top:16vh;padding:0 36px;line-height:1.7}
+.empty .logo{color:var(--mut)}
+.fab{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;padding:10px;border-radius:22px;background:var(--s1);border:1px solid var(--ln);box-shadow:0 12px 34px rgba(0,0,0,.35);z-index:8;animation:up .25s both}
+.fab .btn{flex:1;padding:13px}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dl{background:var(--s1);border:1px solid var(--ln);border-radius:22px;padding:22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:up .25s both}
+.dl h3{margin:0 0 6px;font-size:18px}.dl .row{display:flex;gap:10px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:24px;z-index:40;font-size:14px;line-height:1.5;max-width:90%;text-align:center;animation:up .25s both;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+/* viewer */
+#view{position:fixed;inset:0;background:#000;z-index:15;display:none;align-items:center;justify-content:center;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+#stage img,#stage video{max-width:100%;max-height:100%;transform-origin:center}
+.vb{position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(20,20,24,.6);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center}
+.vc{position:absolute;z-index:2;left:50%;transform:translateX(-50%);background:rgba(20,20,24,.6);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="view"></div>
+<script>
+const APP = 'Calculator';
+const Vault = Capacitor.registerPlugin('Vault');
+const $ = s => document.querySelector(s), app = $('#app'), enc = new TextEncoder();
 
+/* ---------- आइकन (line icons) ---------- */
+const P = {
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  restore: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  selall: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  back: '<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M13 9.5l4 5M17 9.5l-4 5"/>',
+  play: '<path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.7M12 17h.01"/>',
+  share: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v6h14v-6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+/* ---------- PIN सुरक्षा ---------- */
+const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function H(t, salt) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(t), 'PBKDF2', false, ['deriveBits']);
+  return hex(new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256'}, k, 256)));
+}
+async function mk(t) { const s = crypto.getRandomValues(new Uint8Array(16)); return {salt: hex(s), hash: await H(t, s)}; }
+async function ck(t, o) { return !!o && (await H(t, unhex(o.salt))) === o.hash; }
+let cfg = (() => { try { return JSON.parse(localStorage.getItem('cfg')) || {}; } catch (e) { return {}; } })();
+const save = () => localStorage.setItem('cfg', JSON.stringify(cfg));
+const nz = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const mb = b => b > 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB';
+const src = i => Capacitor.convertFileSrc(i.path);
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4500); }
+function ask(msg, ok, danger) {
+  return new Promise(r => {
+    const m = document.createElement('div'); m.className = 'ov';
+    m.innerHTML = `<div class="dl"><p style="margin:0 0 18px;line-height:1.6">${msg}</p><div class="row"><button class="btn sec" id="n">रद्द करें</button><button class="btn ${danger ? 'red' : ''}" id="y">${ok}</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector('#n').onclick = () => { m.remove(); r(false); };
+    m.querySelector('#y').onclick = () => { m.remove(); r(true); };
+  });
+}
+
+let unlocked = false, items = [], sel = new Set(), filt = 'all', sortBy = 'new';
+
+/* ---------- 6 अंकों का PIN पैड ---------- */
+function pinScreen(o) {
+  app.innerHTML = `<div class="pin">${o.onBack ? `<button class="ib" id="bk" style="position:absolute;left:16px;top:16px">${ic('left')}</button>` : ''}
+    <div class="hd">${o.logo ? `<div class="logo">${ic('shield', 36)}</div>` : ''}<h1>${o.title}</h1><p class="sub">${o.sub || ''}</p></div>
+    <div class="err" id="er"></div><div class="dots" id="ds">${'<i></i>'.repeat(6)}</div>
+    <div class="keys" id="ky">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button class="ghost" disabled></button><button data-k="0">0</button><button class="del" data-k="d" aria-label="मिटाएँ">${ic('back', 26)}</button></div>
+    <div class="foot">${o.foot || ''}</div></div>`;
+  let v = '', busy = false; const ds = $('#ds');
+  const upd = () => [...ds.children].forEach((d, i) => d.classList.toggle('f', i < v.length));
+  const ctl = {bad(m) { $('#er').textContent = m || ''; ds.classList.add('bad', 'shake'); setTimeout(() => { ds.classList.remove('bad', 'shake'); v = ''; upd(); busy = false; }, 450); }};
+  $('#ky').onclick = async e => {
+    const b = e.target.closest('button[data-k]'); if (!b || busy) return;
+    const k = b.dataset.k; if (k === 'd') v = v.slice(0, -1); else if (v.length < 6) v += k;
+    upd(); $('#er').textContent = '';
+    if (v.length === 6) { busy = true; await o.onDone(v, ctl); }
+  };
+  if (o.onBack) $('#bk').onclick = o.onBack;
+  if (o.bind) o.bind();
+}
+// नया PIN: दो बार डालना
+function askNew(o) {
+  let first;
+  pinScreen({logo: o.logo, title: o.title, sub: '6 अंकों का PIN चुनें', onBack: o.onBack, foot: o.foot, bind: o.bind,
+    onDone: p => { first = p;
+      pinScreen({title: 'PIN दोबारा डालें', sub: 'पक्का करने के लिए वही PIN फिर से डालें', onBack: () => askNew(o),
+        onDone: async (q, c) => { if (q !== first) return c.bad('PIN मेल नहीं खाया'); await o.onSave(q); }});
+    }});
+}
+function qScreen(btn, done, back) {
+  app.innerHTML = `<div class="page"><div class="hd" style="margin-top:6px"><div class="logo">${ic('help', 34)}</div><h1>सिक्योरिटी सवाल</h1><p class="sub">PIN भूलने पर यही सवाल पूछा जाएगा। जवाब याद रखें।</p></div>
+    <label class="l">आपका सवाल</label><input class="in" id="q" placeholder="जैसे: मेरा पहला स्कूल कौन सा था?">
+    <label class="l">उसका जवाब</label><input class="in" id="a" placeholder="आपका जवाब">
+    <div class="err" id="e"></div><button class="btn" id="go">${btn}</button>${back ? `<button class="btn sec" id="bk" style="margin-top:10px">वापस</button>` : ''}</div>`;
+  if (back) $('#bk').onclick = back;
+  $('#go').onclick = async () => {
+    const q = $('#q').value.trim(), a = nz($('#a').value);
+    if (!q || !a) return $('#e').textContent = 'सवाल और जवाब दोनों लिखें';
+    await done(q, a);
+  };
+}
+
+/* ---------- लॉक / सेटअप / भूल गए ---------- */
+function lock() {
+  unlocked = false; sel.clear(); closeView();
+  document.querySelectorAll('.ov').forEach(e => e.remove());
+  if (!cfg.pw) return setup();
+  pinScreen({logo: 1, title: APP, sub: 'अपना 6 अंकों का PIN डालें', foot: `<button class="lnk" id="fg">PIN भूल गए?</button>`,
+    bind: () => $('#fg').onclick = forgot,
+    onDone: async (p, c) => {
+      if (await ck(p, cfg.pw)) { unlocked = true; vault(); }
+      else { c.bad('गलत PIN'); setTimeout(forgot, 550); }
+    }});
+}
+function setup() {
+  askNew({logo: 1, title: 'PIN बनाएँ', onSave: pin => qScreen('सेव करें', async (q, a) => {
+    cfg.pw = await mk(pin); cfg.q = q; cfg.a = await mk(a); save(); unlocked = true;
+    cfg.onb ? vault() : onboarding(vault);
+  })});
+}
+function forgot() {
+  if (document.querySelector('.ov')) return;
+  const m = document.createElement('div'); m.className = 'ov';
+  m.innerHTML = `<div class="dl"><h3>सिक्योरिटी सवाल</h3><p class="sub" id="q" style="margin:0 0 12px;font-size:16px;color:var(--fg)"></p>
+    <input class="in" id="an" placeholder="आपका जवाब"><div class="err" id="ae" style="margin:0 0 6px;text-align:left"></div>
+    <div class="row"><button class="btn sec" id="cl">बंद करें</button><button class="btn" id="ok">जाँचें</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#q').textContent = cfg.q;
+  m.querySelector('#cl').onclick = () => m.remove();
+  m.querySelector('#ok').onclick = async () => {
+    if (await ck(nz(m.querySelector('#an').value), cfg.a)) { m.remove(); resetPin(); }
+    else m.querySelector('#ae').textContent = 'गलत जवाब';
+  };
+}
+function resetPin() {
+  askNew({title: 'नया PIN सेट करें', foot: `<button class="lnk" id="sk">अभी बदले बिना अंदर जाएँ</button>`,
+    bind: () => $('#sk').onclick = () => { unlocked = true; vault(); },
+    onSave: async p => { cfg.pw = await mk(p); save(); unlocked = true; vault(); }});
+}
+function onboarding(next) {
+  app.innerHTML = `<div class="page"><div class="hd" style="margin-top:6px"><div class="logo">${ic('share', 34)}</div><h1>कैसे इस्तेमाल करें</h1></div>
+    <div class="card"><div class="st"><b>1</b><span>गैलरी में फ़ोटो या वीडियो चुनें (एक या कई)</span></div>
+    <div class="st"><b>2</b><span>Share दबाएँ और इस ऐप को चुनें</span></div>
+    <div class="st"><b>3</b><span>फ़ाइलें यहाँ आ जाएँगी और गैलरी से हट जाएँगी। Android एक बार अनुमति माँगेगा।</span></div>
+    <div class="st"><b>4</b><span>वापस चाहिए तो फ़ाइल चुनकर Restore दबाएँ</span></div></div>
+    <div class="card"><div class="warn">${ic('info', 18)}<div style="margin-top:8px">Google Photos से Share करने पर original वहीं रह जाता है, उसे खुद हटाएँ।<br>ऐप uninstall करने पर वॉल्ट की सारी फ़ाइलें हमेशा के लिए चली जाएँगी।</div></div></div>
+    <button class="btn" id="go">समझ गया</button></div>`;
+  $('#go').onclick = () => { cfg.onb = 1; save(); next(); };
+}
+
+/* ---------- वॉल्ट ---------- */
+const vis = () => items.filter(i => filt === 'all' || (filt === 'vid') === i.video)
+  .sort((x, y) => sortBy === 'old' ? x.ts - y.ts : sortBy === 'big' ? y.size - x.size : y.ts - x.ts);
+
+async function vault() {
+  if (!unlocked) return;
+  items = (await Vault.list()).items;
+  if (cfg.auto) {
+    const old = items.filter(i => Date.now() - i.ts > 30 * 864e5);
+    if (old.length) { await Vault.remove({names: old.map(i => i.name)}); items = (await Vault.list()).items; }
+  }
+  sel = new Set([...sel].filter(n => items.some(i => i.name === n)));
+  draw(true);
+  const k = (await Vault.kept()).kept;
+  if (k > 0) toast(k + ' फ़ाइल का original गैलरी में रह गया। उसे गैलरी से खुद हटा दें।');
+}
+function draw(anim) {
+  const y = scrollY, v = vis(), n = sel.size;
+  const top = n
+    ? `<button class="ib" id="cn">${ic('x')}</button><div class="ttl"><h1>${n} चुनी</h1></div><button class="ib" id="sa">${ic('selall')}</button>`
+    : `<div class="ttl"><h1>${APP}</h1><p>${items.length} फ़ाइलें · ${mb(items.reduce((s, i) => s + i.size, 0))}</p></div><button class="ib" id="sa">${ic('selall')}</button><button class="ib" id="st">${ic('sliders')}</button><button class="ib" id="lk">${ic('lock')}</button>`;
+  const chips = [['all', 'सब'], ['img', 'फ़ोटो'], ['vid', 'वीडियो']].map(([k, t]) => `<button class="chip ${filt === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('');
+  const cells = v.map((i, x) => `<div class="c ${sel.has(i.name) ? 's' : ''}" data-n="${i.name}" style="--i:${Math.min(x, 15)}">` +
+    (i.video ? `<video src="${src(i)}#t=0.1" preload="metadata" muted></video><span class="tag">${ic('play', 12)}</span>` : `<img src="${src(i)}" loading="lazy">`) +
+    `<span class="ck">${ic('check', 15)}</span></div>`).join('');
+  app.innerHTML = `<div class="bar">${top}</div>
+    <div class="seg">${chips}<select class="sel" id="so"><option value="new">नया पहले</option><option value="old">पुराना पहले</option><option value="big">बड़ा पहले</option></select></div>` +
+    (v.length ? `<div class="grid ${anim ? 'anim' : ''} ${n ? 'pb' : ''}">${cells}</div>`
+      : `<div class="empty"><div class="logo">${ic('image', 34)}</div><h1 style="font-size:19px;color:var(--fg)">वॉल्ट खाली है</h1><p class="sub">गैलरी में फ़ोटो या वीडियो चुनकर<br>Share → इस ऐप को चुनें।</p></div>`) +
+    (n ? `<div class="fab"><button class="btn" id="rs">${ic('restore', 20)}Restore</button><button class="btn red" id="dl">${ic('trash', 20)}Delete</button></div>` : '');
+  scrollTo(0, y);
+  $('#so').value = sortBy; $('#so').onchange = e => { sortBy = e.target.value; draw(); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { filt = c.dataset.f; draw(); });
+  $('#sa').onclick = () => { sel = sel.size === v.length && v.length ? new Set() : new Set(v.map(i => i.name)); draw(); };
+  if (n) {
+    $('#cn').onclick = () => { sel.clear(); draw(); };
+    $('#rs').onclick = async () => {
+      const r = await Vault.restore({names: [...sel], folder: cfg.folder || 'Restored'});
+      toast(r.restored + ' फ़ाइल गैलरी में वापस भेजी'); sel.clear(); vault();
+    };
+    $('#dl').onclick = async () => {
+      if (!(await ask(n + ' फ़ाइल हमेशा के लिए डिलीट करें? ये वापस नहीं आएँगी।', 'डिलीट करें', true))) return;
+      await Vault.remove({names: [...sel]}); sel.clear(); vault();
+    };
+  } else { $('#lk').onclick = lock; $('#st').onclick = settings; }
+  document.querySelectorAll('.c').forEach(el => {
+    let t, long = false; const nm = el.dataset.n;
+    el.addEventListener('touchstart', () => { long = false; t = setTimeout(() => { long = true; tgl(nm); }, 420); }, {passive: true});
+    el.addEventListener('touchend', () => clearTimeout(t));
+    el.addEventListener('touchmove', () => clearTimeout(t), {passive: true});
+    el.addEventListener('click', () => { if (long) return; sel.size ? tgl(nm) : openView(nm); });
+  });
+}
+function tgl(n) { sel.has(n) ? sel.delete(n) : sel.add(n); draw(); }
+
+/* ---------- व्यूअर: स्वाइप + पिंच-ज़ूम ---------- */
+let vl = [], vi = 0, z = {s: 1, x: 0, y: 0};
+function openView(n) { vl = vis(); vi = vl.findIndex(i => i.name === n); drawView(); }
+function closeView() { const v = $('#view'); v.style.display = 'none'; v.innerHTML = ''; }
+function step(d) { const j = vi + d; if (j < 0 || j >= vl.length) return; vi = j; drawView(); }
+function drawView() {
+  const i = vl[vi]; z = {s: 1, x: 0, y: 0};
+  const v = $('#view'), tp = 'top:calc(14px + env(safe-area-inset-top))';
+  v.innerHTML = `<div id="stage">${i.video ? `<video src="${src(i)}" controls autoplay></video>` : `<img src="${src(i)}">`}</div>
+    <button class="vb" id="vx" style="${tp};right:14px">${ic('x')}</button><span class="vc" style="${tp}">${vi + 1} / ${vl.length}</span>
+    <button class="vb" id="vp" style="left:10px;top:50%">${ic('left')}</button><button class="vb" id="vn" style="right:10px;top:50%">${ic('right')}</button>`;
+  v.style.display = 'flex';
+  $('#vx').onclick = closeView; $('#vp').onclick = () => step(-1); $('#vn').onclick = () => step(1);
+  if (i.video) return;
+  const st = $('#stage'), im = st.firstChild;
+  const ap = () => im.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  let d0 = 0, s0 = 1, sx = 0, sy = 0, ox = 0, oy = 0, pinched = false, last = 0;
+  st.ontouchstart = e => {
+    if (e.touches.length === 2) { pinched = true; d0 = dist(e.touches); s0 = z.s; }
+    else { sx = e.touches[0].clientX; sy = e.touches[0].clientY; ox = z.x; oy = z.y; }
+  };
+  st.ontouchmove = e => {
+    if (e.touches.length === 2) { z.s = Math.min(5, Math.max(1, s0 * dist(e.touches) / d0)); if (z.s === 1) { z.x = 0; z.y = 0; } ap(); }
+    else if (z.s > 1 && !pinched) { z.x = ox + e.touches[0].clientX - sx; z.y = oy + e.touches[0].clientY - sy; ap(); }
+  };
+  st.ontouchend = e => {
+    if (e.touches.length) return;
+    if (pinched) { pinched = false; return; }
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      const now = Date.now();
+      if (now - last < 300) { z = z.s > 1 ? {s: 1, x: 0, y: 0} : {s: 2.5, x: 0, y: 0}; ap(); }
+      last = now;
+    } else if (z.s === 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  };
+}
+
+/* ---------- सेटिंग ---------- */
+function settings() {
+  const tot = mb(items.reduce((s, i) => s + i.size, 0));
+  app.innerHTML = `<div class="page" style="padding-top:18px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+    <button class="ib" id="bk">${ic('left')}</button><h1>सेटिंग</h1></div>
+    <div class="card">
+      <button class="row2" id="r1" style="width:100%;text-align:left"><span>${ic('lock', 20)}PIN बदलें</span>${ic('right', 18)}</button>
+      <button class="row2" id="r2" style="width:100%;text-align:left"><span>${ic('help', 20)}सिक्योरिटी सवाल बदलें</span>${ic('right', 18)}</button>
+      <button class="row2" id="r3" style="width:100%;text-align:left"><span>${ic('share', 20)}कैसे इस्तेमाल करें</span>${ic('right', 18)}</button></div>
+    <div class="card">
+      <label class="row2"><span>${ic('trash', 20)}30 दिन बाद ऑटो-डिलीट</span><input type="checkbox" class="sw" id="au" ${cfg.auto ? 'checked' : ''}></label>
+      <div class="row2" style="display:block"><span class="m" style="display:block">Restore का फ़ोल्डर</span><input class="in" id="fo" style="margin-bottom:2px" value="${cfg.folder || 'Restored'}"><span class="m" style="display:block">फ़ोटो: Pictures/ये-नाम · वीडियो: Movies/ये-नाम</span></div>
+      <div class="row2"><span>${ic('image', 20)}स्टोरेज</span><span class="m">${items.length} फ़ाइलें · ${tot}</span></div>
+      <div class="row2"><span class="m">फ़ोटो ${items.filter(i => !i.video).length} · वीडियो ${items.filter(i => i.video).length}</span></div></div>
+    <div class="warn">${ic('info', 18)}<div style="margin-top:8px">ऐप uninstall करने पर वॉल्ट की सारी फ़ाइलें हमेशा के लिए चली जाएँगी।</div></div></div>`;
+  const out = () => { cfg.auto = $('#au').checked; cfg.folder = ($('#fo').value.trim() || 'Restored'); save(); };
+  $('#au').onchange = out; $('#fo').onchange = out;
+  $('#bk').onclick = () => { out(); vault(); };
+  $('#r3').onclick = () => { out(); onboarding(settings); };
+  $('#r1').onclick = () => { out(); changePin(); };
+  $('#r2').onclick = () => { out(); changeQ(); };
+}
+function oldPin(next) {
+  pinScreen({title: 'अभी का PIN', sub: 'पहले पुराना PIN डालें', onBack: settings,
+    onDone: async (p, c) => { if (!(await ck(p, cfg.pw))) return c.bad('गलत PIN'); next(); }});
+}
+function changePin() {
+  oldPin(() => askNew({title: 'नया PIN', onBack: settings, onSave: async p => { cfg.pw = await mk(p); save(); toast('PIN बदल गया'); settings(); }}));
+}
+function changeQ() {
+  oldPin(() => qScreen('सेव करें', async (q, a) => { cfg.q = q; cfg.a = await mk(a); save(); toast('सिक्योरिटी सवाल बदल गया'); settings(); }, settings));
+}
+
+window.addEventListener('vaultchanged', () => unlocked && vault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (unlocked) lock(); } else if (unlocked) vault(); });
+lock();
+</script>
+</body>
+</html>

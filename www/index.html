@@ -5,6 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light dark">
 <title>Calculator</title>
+<script>
+/* DEBUG: कोई भी दिक्कत हो तो स्क्रीन के ऊपर लिखकर दिखाता है */
+(function () {
+  var logs = [];
+  function info() {
+    var C = window.Capacitor;
+    return ['href: ' + location.href,
+      'Capacitor: ' + (C ? 'हाँ' : 'नहीं'),
+      'platform: ' + (C && C.getPlatform ? C.getPlatform() : '?'),
+      'registerPlugin: ' + (C && C.registerPlugin ? 'हाँ' : 'नहीं'),
+      'native plugins: ' + (C && C.PluginHeaders ? C.PluginHeaders.map(function (p) { return p.name; }).join(', ') : 'नहीं मिला'),
+      'Plugins.Vault: ' + (C && C.Plugins && C.Plugins.Vault ? 'हाँ' : 'नहीं'),
+      'secure context: ' + window.isSecureContext,
+      'crypto.subtle: ' + !!(window.crypto && crypto.subtle),
+      'UA: ' + navigator.userAgent].join('\n');
+  }
+  function show(t) {
+    logs.push(t);
+    var b = document.getElementById('dbg');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'dbg';
+      b.style.cssText = 'position:fixed;left:0;right:0;top:0;max-height:75vh;overflow:auto;z-index:99999;background:#4a0d0d;color:#fff;font:12px/1.5 monospace;padding:12px;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text';
+      (document.body || document.documentElement).appendChild(b);
+    }
+    b.textContent = '⚠ DEBUG - इसका स्क्रीनशॉट भेजें\n\n' + logs.join('\n\n');
+  }
+  window.__dbg = show; window.__info = info;
+  window.addEventListener('error', function (e) { show('ERROR: ' + e.message + '\n(' + String(e.filename || '').split('/').pop() + ' line ' + e.lineno + ':' + e.colno + ')'); });
+  window.addEventListener('unhandledrejection', function (e) { show('PROMISE ERROR: ' + (e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () {
+    var a = document.getElementById('app');
+    if (!a || !a.children.length) show('3 सेकंड बाद भी ऐप स्क्रीन नहीं बनी।\n' + info());
+  }, 3000);
+})();
+</script>
+
 <style>
 :root{color-scheme:light dark;--bg:#F6F4EF;--s1:#FFFFFF;--s2:#EDEAE3;--ln:#E2DED5;--fg:#16181D;--mut:#6B7080;--ac:#B8893A;--on:#FFFFFF;--red:#C8382F;
 --sh:0 4px 14px rgba(30,25,10,.08);--glow:radial-gradient(120% 55% at 50% 0%,#E9D7AE66,transparent 70%)}
@@ -96,7 +132,12 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:14px 0 0}
 <div id="view"></div>
 <script>
 const APP = 'Calculator';
-const Vault = Capacitor.registerPlugin('Vault');
+const CAP = window.Capacitor || {};
+let Vault = CAP.registerPlugin ? CAP.registerPlugin('Vault') : (CAP.Plugins && CAP.Plugins.Vault);
+if (!Vault) {
+  window.__dbg('Vault प्लगइन नहीं मिला (native प्लगइन रजिस्टर नहीं हुआ, या ऐप की जगह ब्राउज़र में खोला है)।\n' + window.__info());
+  Vault = new Proxy({}, {get: () => async () => { throw new Error('Vault प्लगइन उपलब्ध नहीं'); }});
+}
 const $ = s => document.querySelector(s), app = $('#app'), enc = new TextEncoder();
 
 /* ---------- आइकन (line icons) ---------- */
@@ -133,7 +174,7 @@ let cfg = (() => { try { return JSON.parse(localStorage.getItem('cfg')) || {}; }
 const save = () => localStorage.setItem('cfg', JSON.stringify(cfg));
 const nz = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const mb = b => b > 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB';
-const src = i => Capacitor.convertFileSrc(i.path);
+const src = i => CAP.convertFileSrc ? CAP.convertFileSrc(i.path) : location.origin + '/_capacitor_file_' + i.path;
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4500); }
 function ask(msg, ok, danger) {
   return new Promise(r => {
@@ -368,3 +409,4 @@ lock();
 </script>
 </body>
 </html>
+

@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
@@ -12,12 +14,16 @@ import java.util.ArrayList;
 
 public class MainActivity extends BridgeActivity {
 
+    // true करने पर स्क्रीनशॉट/Recents preview बंद हो जाते हैं (अभी debug के लिए false)
+    private static final boolean SECURE = false;
+
     @Override
     public void onCreate(Bundle b) {
         registerPlugin(VaultPlugin.class);
         super.onCreate(b);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+        if (SECURE) getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         handle(getIntent());
+        debugWatchdog();
     }
 
     @Override
@@ -74,5 +80,31 @@ public class MainActivity extends BridgeActivity {
         try {
             getBridge().getWebView().evaluateJavascript("window.dispatchEvent(new Event('vaultchanged'))", null);
         } catch (Exception ignored) {}
+    }
+
+    // 5 सेकंड बाद पेज खाली मिला तो स्क्रीन पर DEBUG डायलॉग दिखाता है
+    private void debugWatchdog() {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                getBridge().getWebView().evaluateJavascript(
+                    "(function(){var a=document.getElementById('app');return (a?a.children.length:-1)+'|'+location.href+'|'+document.title;})()",
+                    v -> {
+                        String s = v == null ? "null" : v.replace("\"", "");
+                        String first = s.contains("|") ? s.substring(0, s.indexOf('|')) : s;
+                        if (first.equals("0") || first.equals("-1") || first.equals("null"))
+                            showDebug("पेज खाली है।\n" + s);
+                    });
+            } catch (Exception e) {
+                showDebug("WebView error: " + e);
+            }
+        }, 5000);
+    }
+
+    private void showDebug(String m) {
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("DEBUG - स्क्रीनशॉट भेजें")
+            .setMessage(m)
+            .setPositiveButton("OK", null)
+            .show();
     }
 }
